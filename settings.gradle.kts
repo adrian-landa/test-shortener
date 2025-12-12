@@ -21,3 +21,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Shortener"
 include(":app")
+include(":core:networking")
+include(":core:designsystem")
+include(":shorthener")
+include(":core:database")
