@@ -1,0 +1,60 @@
+# =======================================================
+# Android Studio and Gradle Ignore File
+# =======================================================
+
+# -------------------------------------------------------
+# 1. ANDROID STUDIO / IDE GENERATED FILES
+# -------------------------------------------------------
+# IDE folders and configurations
+.idea/
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/runConfigurations/
+
+# Local properties specific to the machine's environment
+local.properties
+
+# Android specific files
+*.iml
+
+# Mac OS X specific files
+.DS_Store
+
+# -------------------------------------------------------
+# 2. GRADLE GENERATED FILES / BUILD OUTPUTS
+# -------------------------------------------------------
+**/build/
+.gradle/
+captures/
+*.log
+
+# -------------------------------------------------------
+# 3. DEPENDENCIES AND CACHES
+# -------------------------------------------------------
+~/.m2/repository
+
+# Kotlin compiler cache
+.kotlin/
+.kotlin_compiler/
+
+# -------------------------------------------------------
+# 4. TESTING AND RESULT FILES
+# -------------------------------------------------------
+**/test-results/
+**/androidTest-results/
+**/jacoco/
+coverage/
+
+# -------------------------------------------------------
+# 5. ANDROID SPECIFIC ARTIFACTS
+# -------------------------------------------------------
+# Compiled APKs and AABs
+*.apk
+*.aab
+*.ap_
+
+# Certificate/Keystore files (CRITICAL to ignore if not managed by a secure external vault)
+*.jks
+*.keystore
