@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortener_screen_text_field_place_holder">https://example.com</string>
+    <string name="shortener_screen_text_field_label">Paste your link here</string>
+    <string name="content_description_icon_delete_link">Delete link</string>
+    <string name="content_description_icon_copy_link">Copy Link</string>
+    <string name="content_description_button_send">Short Link</string>
+</resources>
