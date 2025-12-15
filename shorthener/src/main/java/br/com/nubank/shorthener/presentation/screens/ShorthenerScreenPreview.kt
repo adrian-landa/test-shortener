@@ -1,13 +1,13 @@
 package br.com.nubank.shorthener.presentation.screens
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Preview
 import br.com.nubank.designsystem.theme.AppTheme
 import br.com.nubank.shorthener.domain.LinkHistoryData
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.text.input.TextFieldValue
+import br.com.nubank.shorthener.domain.model.ValidationState
 import br.com.nubank.shorthener.presentation.ShortenerScreenAttributes
 import java.time.Instant
-
 
 private fun createMockHistory(count: Int): List<LinkHistoryData> {
     return (1..count).map { index ->
@@ -20,8 +20,6 @@ private fun createMockHistory(count: Int): List<LinkHistoryData> {
     }
 }
 
-// --- VISTAS PREVIAS DE ESTADOS ---
-
 @Preview(showBackground = true, name = "1. Empty Screen")
 @Composable
 fun ShortenerScreenEmptyPreview() {
@@ -29,8 +27,8 @@ fun ShortenerScreenEmptyPreview() {
         ShortenerScreenContent(
             attributes = ShortenerScreenAttributes(
                 linkInput = TextFieldValue(""),
-                isFormValid = false,
-                isLoading = false,
+                validationState = ValidationState.Idle,
+                isSubmitting = false,
                 historyList = emptyList(),
                 isHistoryLoading = false
             ),
@@ -46,8 +44,8 @@ fun ShortenerScreenHistoryLoadingPreview() {
         ShortenerScreenContent(
             attributes = ShortenerScreenAttributes(
                 linkInput = TextFieldValue(""),
-                isFormValid = false,
-                isLoading = false,
+                validationState = ValidationState.Idle,
+                isSubmitting = false,
                 historyList = emptyList(),
                 isHistoryLoading = true
             ),
@@ -64,9 +62,26 @@ fun ShortenerScreenDataValidPreview() {
         ShortenerScreenContent(
             attributes = ShortenerScreenAttributes(
                 linkInput = TextFieldValue("https://www.nubank.com.br/lanzamiento-nueva-funcionalidad"),
-                isFormValid = true,
-                isLoading = false,
+                validationState = ValidationState.Success,
+                isSubmitting = false,
                 historyList = history,
+                isHistoryLoading = false
+            ),
+            onAction = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "4. Validation Error")
+@Composable
+fun ShortenerScreenValidationErrorPreview() {
+    AppTheme {
+        ShortenerScreenContent(
+            attributes = ShortenerScreenAttributes(
+                linkInput = TextFieldValue("invalid-url"),
+                validationState = ValidationState.Error("Invalid URL format"),
+                isSubmitting = false,
+                historyList = emptyList(),
                 isHistoryLoading = false
             ),
             onAction = {}

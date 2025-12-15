@@ -9,6 +9,8 @@ import br.com.nubank.shorthener.domain.usecase.GetAllLinksUseCase
 import br.com.nubank.shorthener.domain.usecase.ValidateUrlUseCase
 import br.com.nubank.shorthener.presentation.state.ShortenerUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -36,6 +39,9 @@ class ShortenerViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(ShortenerUiState())
     val uiState: StateFlow<ShortenerUiState> = _uiState.asStateFlow()
+
+    private val _errorEvents = Channel<String>(Channel.BUFFERED)
+    val errorEvents: Flow<String> = _errorEvents.receiveAsFlow()
 
     private val urlInputFlow = MutableSharedFlow<String>(replay = 1)
     private var currentUrl: String = ""
@@ -68,12 +74,7 @@ class ShortenerViewModel @Inject constructor(
     fun loadHistory() {
         getAllLinksUseCase()
             .onStart {
-                _uiState.update {
-                    it.copy(
-                        isHistoryLoading = true,
-                        errorMessage = null
-                    )
-                }
+                _uiState.update { it.copy(isHistoryLoading = true) }
             }
             .onEach { items ->
                 _uiState.update {
@@ -84,12 +85,8 @@ class ShortenerViewModel @Inject constructor(
                 }
             }
             .catch { e ->
-                _uiState.update {
-                    it.copy(
-                        isHistoryLoading = false,
-                        errorMessage = e.message ?: ERROR_LOADING_HISTORY
-                    )
-                }
+                _uiState.update { it.copy(isHistoryLoading = false) }
+                _errorEvents.send(e.message ?: ERROR_LOADING_HISTORY)
             }.launchIn(viewModelScope)
 
     }
@@ -100,7 +97,7 @@ class ShortenerViewModel @Inject constructor(
         }
 
         createShortLinkUseCase(currentUrl)
-            .onStart { _uiState.update { it.copy(isSubmitting = true, errorMessage = null) } }
+            .onStart { _uiState.update { it.copy(isSubmitting = true) } }
             .onEach { response ->
                 val newItem = LinkHistoryData(
                     id = response.alias,
@@ -119,19 +116,10 @@ class ShortenerViewModel @Inject constructor(
                 clearInput()
             }
             .catch { e ->
-                _uiState.update {
-                    it.copy(
-                        isSubmitting = false,
-                        errorMessage = e.message ?: ERROR_CREATING_LINK
-                    )
-                }
+                _uiState.update { it.copy(isSubmitting = false) }
+                _errorEvents.send(e.message ?: ERROR_CREATING_LINK)
             }
             .launchIn(viewModelScope)
-    }
-
-
-    fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
     }
 
     private fun clearInput() {

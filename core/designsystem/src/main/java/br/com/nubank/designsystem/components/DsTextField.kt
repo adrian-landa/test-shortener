@@ -3,9 +3,9 @@ package br.com.nubank.designsystem.components
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -55,14 +55,15 @@ fun DsTextField(
         keyboardOptions = keyboardOptions,
         visualTransformation = visualTransformation,
         shape = shape,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = colorScheme.primary,
+        colors = TextFieldDefaults.colors(
+            focusedIndicatorColor = colorScheme.primary,
             focusedLabelColor = colorScheme.primary,
-            unfocusedBorderColor = colorScheme.surfaceVariant,
-            errorBorderColor = colorScheme.error,
+            unfocusedIndicatorColor = colorScheme.surfaceVariant,
+            errorIndicatorColor = colorScheme.error,
             errorLabelColor = colorScheme.error,
             focusedContainerColor = colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            unfocusedContainerColor = colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            unfocusedContainerColor = colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            errorContainerColor = colorScheme.surfaceVariant.copy(alpha = 0.5f)
         )
     )
 }

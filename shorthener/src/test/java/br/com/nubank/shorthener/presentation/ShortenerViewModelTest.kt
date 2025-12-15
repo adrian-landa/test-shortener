@@ -176,18 +176,21 @@ class ShortenerViewModelTest {
     }
 
     @Test
-    fun `loadHistory should set error on failure`() = runTest {
+    fun `loadHistory should emit error event on failure`() = runTest {
         // Arrange
         val errorMessage = "Network error"
         every { getAllLinksUseCase() } returns flow { throw IOException(errorMessage) }
 
         // Act
         viewModel = createViewModel()
-        advanceUntilIdle()
 
         // Assert
+        viewModel.errorEvents.test {
+            advanceUntilIdle()
+            assertEquals(errorMessage, awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
         assertFalse(viewModel.uiState.value.isHistoryLoading)
-        assertEquals(errorMessage, viewModel.uiState.value.errorMessage)
     }
 
     // endregion
@@ -252,7 +255,7 @@ class ShortenerViewModelTest {
     }
 
     @Test
-    fun `onShortenClicked should set error on failure`() = runTest {
+    fun `onShortenClicked should emit error event on failure`() = runTest {
         // Arrange
         val url = "https://example.com"
         val errorMessage = "Server error"
@@ -268,35 +271,15 @@ class ShortenerViewModelTest {
         viewModel.onUrlChanged(url)
         advanceUntilIdle()
 
-        // Act
-        viewModel.onShortenClicked()
-        advanceUntilIdle()
+        // Act & Assert
+        viewModel.errorEvents.test {
+            viewModel.onShortenClicked()
+            advanceUntilIdle()
 
-        // Assert
+            assertEquals(errorMessage, awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
         assertFalse(viewModel.uiState.value.isSubmitting)
-        assertEquals(errorMessage, viewModel.uiState.value.errorMessage)
-    }
-
-    // endregion
-
-    // region Clear Error
-
-    @Test
-    fun `clearError should reset errorMessage to null`() = runTest {
-        // Arrange
-        every { getAllLinksUseCase() } returns flow { throw IOException("Error") }
-
-        viewModel = createViewModel()
-        advanceUntilIdle()
-
-        // Error is set
-        assertEquals("Error", viewModel.uiState.value.errorMessage)
-
-        // Act
-        viewModel.clearError()
-
-        // Assert
-        assertEquals(null, viewModel.uiState.value.errorMessage)
     }
 
     // endregion

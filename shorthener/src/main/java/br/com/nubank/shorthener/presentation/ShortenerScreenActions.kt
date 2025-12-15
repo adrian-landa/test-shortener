@@ -8,5 +8,4 @@ sealed interface ShortenerScreenActions {
     data class OnItemClick(val aliasId: String) : ShortenerScreenActions
     data class OnDeleteLinkClick(val linkId: String) : ShortenerScreenActions
     data class OnCopyLinkClick(val shortUrl: String) : ShortenerScreenActions
-    data object OnErrorDismissed : ShortenerScreenActions
 }

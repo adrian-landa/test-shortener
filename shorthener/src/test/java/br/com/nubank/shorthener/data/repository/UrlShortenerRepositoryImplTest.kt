@@ -1,11 +1,17 @@
 package br.com.nubank.shorthener.data.repository
 
+import app.cash.turbine.test
+import br.com.nubank.database.entity.ShortenedUrlEntity
+import br.com.nubank.shorthener.data.local.UrlShortenerLocalDataSource
 import br.com.nubank.shorthener.data.remote.models.LinkDataResponse
 import br.com.nubank.shorthener.data.remote.models.ShortenDetailUrlResponse
 import br.com.nubank.shorthener.data.remote.models.ShortenUrlResponse
 import br.com.nubank.shorthener.data.source.UrlShortenerDataSource
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -17,17 +23,19 @@ import org.junit.Test
 
 class UrlShortenerRepositoryImplTest {
 
-    private val dataSource: UrlShortenerDataSource = mockk()
+    private lateinit var remoteDataSource: UrlShortenerDataSource
+    private lateinit var localDataSource: UrlShortenerLocalDataSource
     private lateinit var repository: UrlShortenerRepositoryImpl
 
     @Before
     fun setUp() {
-        repository = UrlShortenerRepositoryImpl(dataSource)
+        remoteDataSource = mockk()
+        localDataSource = mockk(relaxed = true)
+        repository = UrlShortenerRepositoryImpl(remoteDataSource, localDataSource)
     }
 
     @Test
     fun `createShortUrl should emit response from dataSource`() = runTest {
-        // Arrange
         val originalUrl = "https://example.com"
         val expectedResponse = ShortenUrlResponse(
             alias = "abc123",
@@ -37,43 +45,90 @@ class UrlShortenerRepositoryImplTest {
             )
         )
 
-        every { dataSource.createAlias(originalUrl) } returns flowOf(expectedResponse)
+        every { remoteDataSource.createAlias(originalUrl) } returns flowOf(expectedResponse)
 
-        // Act
         val result = repository.createShortUrl(originalUrl).first()
 
-        // Assert
         assertEquals(expectedResponse, result)
-
-        verify(exactly = 1) { dataSource.createAlias(originalUrl) }
+        verify(exactly = 1) { remoteDataSource.createAlias(originalUrl) }
     }
 
+    @Test
+    fun `createShortUrl should save to local database on success`() = runTest {
+        val originalUrl = "https://example.com/long-url"
+        val response = ShortenUrlResponse(
+            alias = "abc123",
+            links = LinkDataResponse(
+                self = "https://api.short.url/abc123",
+                short = "https://short.url/abc123"
+            )
+        )
+        every { remoteDataSource.createAlias(originalUrl) } returns flowOf(response)
+
+        val entitySlot = slot<ShortenedUrlEntity>()
+        coEvery { localDataSource.save(capture(entitySlot)) } returns Unit
+
+        repository.createShortUrl(originalUrl).test {
+            awaitItem()
+            awaitComplete()
+        }
+
+        coVerify { localDataSource.save(any()) }
+
+        val savedEntity = entitySlot.captured
+        assertEquals("abc123", savedEntity.id)
+        assertEquals(originalUrl, savedEntity.originalUrl)
+        assertEquals("https://short.url/abc123", savedEntity.shortUrl)
+    }
 
     @Test
     fun `getShortLinkDetails should emit response from dataSource`() = runTest {
-        // Arrange
         val aliasId = "abc123"
         val expectedResponse = ShortenDetailUrlResponse(url = "https://example.com")
 
-        every { dataSource.getShortLinkDetails(aliasId) } returns flowOf(expectedResponse)
+        every { remoteDataSource.getShortLinkDetails(aliasId) } returns flowOf(expectedResponse)
 
-        // Act
         val result = repository.getShortLinkDetails(aliasId).first()
 
-        // Assert
         assertEquals(expectedResponse, result)
-
-        verify(exactly = 1) { dataSource.getShortLinkDetails(aliasId) }
+        verify(exactly = 1) { remoteDataSource.getShortLinkDetails(aliasId) }
     }
-
 
     @Test
-    fun `getAllShortedLinks should return empty list when no data`() = runTest {
-        // Act
-        val result = repository.getAllShortedLinks().first()
+    fun `getAllShortedLinks should return data from local database`() = runTest {
+        val entities = listOf(
+            ShortenedUrlEntity(
+                id = "alias1",
+                originalUrl = "https://example.com/1",
+                shortUrl = "https://short.url/alias1",
+                createdAt = 1000L
+            ),
+            ShortenedUrlEntity(
+                id = "alias2",
+                originalUrl = "https://example.com/2",
+                shortUrl = "https://short.url/alias2",
+                createdAt = 2000L
+            )
+        )
+        every { localDataSource.findAll() } returns flowOf(entities)
 
-        // Assert
-        assertTrue(result.isEmpty())
+        repository.getAllShortedLinks().test {
+            val result = awaitItem()
+            assertEquals(2, result.size)
+            assertEquals("alias1", result[0].id)
+            assertEquals("https://example.com/1", result[0].originalUrl)
+            assertEquals("https://short.url/alias1", result[0].shortUrl)
+            assertEquals(1000L, result[0].creationTimestamp)
+            awaitComplete()
+        }
     }
 
+    @Test
+    fun `getAllShortedLinks should return empty list when local is empty`() = runTest {
+        every { localDataSource.findAll() } returns flowOf(emptyList())
+
+        val result = repository.getAllShortedLinks().first()
+
+        assertTrue(result.isEmpty())
+    }
 }
