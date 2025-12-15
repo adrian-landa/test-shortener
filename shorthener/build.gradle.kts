@@ -45,7 +45,6 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
-    testImplementation(libs.junit)
 
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -56,13 +55,22 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons)
 
+    implementation(libs.bundles.lifecycle)
+    implementation(libs.bundles.coroutines)
 
+    implementation(libs.bundles.retrofit)
     implementation(libs.hilt.android)
+    testImplementation(libs.junit.junit)
     ksp(libs.hilt.compiler)
 
     implementation(project(":core:networking"))
     implementation(project(":core:database"))
     implementation(project(":core:designsystem"))
+
+    testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
+
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
