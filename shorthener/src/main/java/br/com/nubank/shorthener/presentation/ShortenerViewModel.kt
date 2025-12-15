@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.nubank.shorthener.domain.model.ValidationState
 import br.com.nubank.shorthener.domain.usecase.CreateShortLinkUseCase
+import br.com.nubank.shorthener.domain.usecase.DeleteLinkUseCase
 import br.com.nubank.shorthener.domain.usecase.GetAllLinksUseCase
 import br.com.nubank.shorthener.domain.usecase.ValidateUrlUseCase
 import br.com.nubank.shorthener.presentation.state.ShortenerUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -38,7 +40,8 @@ import javax.inject.Inject
 class ShortenerViewModel @Inject constructor(
     private val validateUrlUseCase: ValidateUrlUseCase,
     private val createShortLinkUseCase: CreateShortLinkUseCase,
-    private val getAllLinksUseCase: GetAllLinksUseCase
+    private val getAllLinksUseCase: GetAllLinksUseCase,
+    private val deleteLinkUseCase: DeleteLinkUseCase
 ) : ViewModel() {
 
     private val _inputValidationState = MutableStateFlow<ValidationState>(ValidationState.Idle)
@@ -80,6 +83,7 @@ class ShortenerViewModel @Inject constructor(
         setupUrlValidation()
     }
 
+    @OptIn(FlowPreview::class)
     private fun setupUrlValidation() {
         urlInputFlow
             .debounce(DEBOUNCE_DELAY_MS)
@@ -124,6 +128,12 @@ class ShortenerViewModel @Inject constructor(
                 _errorEvents.send(e.message ?: ERROR_CREATING_LINK)
             }
             .launchIn(viewModelScope)
+    }
+
+    fun onDeleteClicked(id: String) {
+        viewModelScope.launch {
+            deleteLinkUseCase(id)
+        }
     }
 
     private fun clearInput() {

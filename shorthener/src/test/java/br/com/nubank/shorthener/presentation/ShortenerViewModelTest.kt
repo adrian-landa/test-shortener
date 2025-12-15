@@ -5,8 +5,10 @@ import br.com.nubank.shorthener.domain.LinkHistoryData
 import br.com.nubank.shorthener.domain.model.ShortenedLink
 import br.com.nubank.shorthener.domain.model.ValidationState
 import br.com.nubank.shorthener.domain.usecase.CreateShortLinkUseCase
+import br.com.nubank.shorthener.domain.usecase.DeleteLinkUseCase
 import br.com.nubank.shorthener.domain.usecase.GetAllLinksUseCase
 import br.com.nubank.shorthener.domain.usecase.ValidateUrlUseCase
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -36,6 +38,7 @@ class ShortenerViewModelTest {
     private lateinit var validateUrlUseCase: ValidateUrlUseCase
     private lateinit var createShortLinkUseCase: CreateShortLinkUseCase
     private lateinit var getAllLinksUseCase: GetAllLinksUseCase
+    private lateinit var deleteLinkUseCase: DeleteLinkUseCase
 
     private lateinit var viewModel: ShortenerViewModel
 
@@ -45,6 +48,7 @@ class ShortenerViewModelTest {
         validateUrlUseCase = mockk()
         createShortLinkUseCase = mockk()
         getAllLinksUseCase = mockk()
+        deleteLinkUseCase = mockk(relaxed = true)
     }
 
     @After
@@ -56,7 +60,8 @@ class ShortenerViewModelTest {
         return ShortenerViewModel(
             validateUrlUseCase = validateUrlUseCase,
             createShortLinkUseCase = createShortLinkUseCase,
-            getAllLinksUseCase = getAllLinksUseCase
+            getAllLinksUseCase = getAllLinksUseCase,
+            deleteLinkUseCase = deleteLinkUseCase
         )
     }
 
@@ -285,5 +290,19 @@ class ShortenerViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         assertFalse(viewModel.uiState.value.isSubmitting)
+    }
+
+    @Test
+    fun `onDeleteClicked should call deleteLinkUseCase with correct id`() = runTest {
+        val linkId = "alias123"
+        every { getAllLinksUseCase() } returns flowOf(emptyList())
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onDeleteClicked(linkId)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { deleteLinkUseCase(linkId) }
     }
 }

@@ -44,4 +44,8 @@ class UrlShortenerRepositoryImpl @Inject constructor(
     override fun getAllShortedLinks(): Flow<List<LinkHistoryData>> {
         return localDataSource.findAll().map { it.toDomainList() }
     }
+
+    override suspend fun deleteLink(id: String) {
+        localDataSource.deleteById(id)
+    }
 }

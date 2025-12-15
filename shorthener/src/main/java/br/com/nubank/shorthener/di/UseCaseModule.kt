@@ -2,6 +2,8 @@ package br.com.nubank.shorthener.di
 
 import br.com.nubank.shorthener.domain.usecase.CreateShortLinkUseCase
 import br.com.nubank.shorthener.domain.usecase.CreateShortLinkUseCaseImpl
+import br.com.nubank.shorthener.domain.usecase.DeleteLinkUseCase
+import br.com.nubank.shorthener.domain.usecase.DeleteLinkUseCaseImpl
 import br.com.nubank.shorthener.domain.usecase.GetAllLinksUseCase
 import br.com.nubank.shorthener.domain.usecase.GetAllLinksUseCaseImpl
 import br.com.nubank.shorthener.domain.usecase.GetShortLinkDetailUseCase
@@ -36,4 +38,9 @@ internal abstract class UseCaseModule {
     abstract fun bindGetAllLinksUseCase(
         impl: GetAllLinksUseCaseImpl
     ): GetAllLinksUseCase
+
+    @Binds
+    abstract fun bindDeleteLinkUseCase(
+        impl: DeleteLinkUseCaseImpl
+    ): DeleteLinkUseCase
 }

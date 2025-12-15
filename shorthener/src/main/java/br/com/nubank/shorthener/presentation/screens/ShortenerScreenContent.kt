@@ -146,6 +146,7 @@ private fun HistoryList(
                         data = link,
                         isLoading = false,
                         onClick = { onAction(ShortenerScreenActions.OnItemClick(link.id)) },
+                        onDelete = { onAction(ShortenerScreenActions.OnDeleteLinkClick(link.id)) },
                         modifier = Modifier.testTag(ShortenerTestTags.historyItem(link.id))
                     )
                 }

@@ -12,4 +12,6 @@ interface UrlShortenerRepository {
     fun getShortLinkDetails(aliasId: String): Flow<ShortenedLinkDetail>
 
     fun getAllShortedLinks(): Flow<List<LinkHistoryData>>
+
+    suspend fun deleteLink(id: String)
 }

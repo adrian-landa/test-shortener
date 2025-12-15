@@ -71,7 +71,9 @@ fun ShortenerScreen(
                         onNavigateToDetail(action.aliasId)
                     }
                     is ShortenerScreenActions.OnCopyLinkClick -> Unit
-                    is ShortenerScreenActions.OnDeleteLinkClick -> Unit
+                    is ShortenerScreenActions.OnDeleteLinkClick -> {
+                        viewModel.onDeleteClicked(action.linkId)
+                    }
                 }
             },
             modifier = Modifier.padding(paddingValues)
