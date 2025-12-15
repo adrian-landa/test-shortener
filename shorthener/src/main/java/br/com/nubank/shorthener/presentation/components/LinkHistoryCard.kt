@@ -43,7 +43,7 @@ fun LinkHistoryCard(
         headerContent = { isContentLoading ->
             HistoryCardHeader(
                 isLoading = isContentLoading,
-                title = data?.shortUrl.orEmpty(),
+                title = data?.displayShortUrl.orEmpty(),
                 subtitle = data?.originalUrl.orEmpty(),
 
                 leadingIcon = {
@@ -56,12 +56,6 @@ fun LinkHistoryCard(
 
                 trailingButtons = {
 
-                    DsIconButton(
-                        modifier = modifier.size(Dimensions.SpacingLarge),
-                        icon = Icons.Filled.Delete,
-                        contentDescription = stringResource(R.string.content_description_icon_delete_link),
-                        onClick = { }
-                    )
                 }
             )
         },
@@ -71,12 +65,7 @@ fun LinkHistoryCard(
                 mainContent = data?.formattedDate.orEmpty(),
 
                 trailingButtons = {
-                    DsIconButton(
-                        modifier = modifier.size(Dimensions.SpacingLarge),
-                        icon = Icons.Filled.ContentCopy,
-                        contentDescription = stringResource(R.string.content_description_icon_copy_link),
-                        onClick = { }
-                    )
+
                 }
             )
         }

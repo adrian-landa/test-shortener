@@ -66,12 +66,14 @@ dependencies {
 
     implementation(libs.bundles.retrofit)
     implementation(libs.hilt.android)
+    implementation(libs.androidx.rules)
     testImplementation(libs.junit.junit)
     ksp(libs.hilt.compiler)
 
     implementation(project(":core:networking"))
     implementation(project(":core:database"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:common"))
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
@@ -81,6 +83,8 @@ dependencies {
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(project(":core:designsystem"))
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

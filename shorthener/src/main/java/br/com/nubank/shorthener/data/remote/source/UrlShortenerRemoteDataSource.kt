@@ -13,12 +13,12 @@ class UrlShortenerRemoteDataSource @Inject constructor(
     private val api: ShortenerApi
 ) : UrlShortenerDataSource {
 
-    override fun createAlias(originalUrl: String): Flow<ShortenUrlResponse> = flow {
+    override fun createShortLink(originalUrl: String): Flow<ShortenUrlResponse> = flow {
         val request = ShortenUrlRequest(url = originalUrl)
-        emit(api.createAlias(request))
+        emit(api.createShortLink(request))
     }
 
     override fun getShortLinkDetails(aliasId: String): Flow<ShortenDetailUrlResponse> = flow {
-        emit(api.readAlias(aliasId))
+        emit(api.getShortLinkDetails(aliasId))
     }
 }

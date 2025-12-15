@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface UrlShortenerDataSource {
 
-    fun createAlias(originalUrl: String): Flow<ShortenUrlResponse>
+    fun createShortLink(originalUrl: String): Flow<ShortenUrlResponse>
 
     fun getShortLinkDetails(aliasId: String): Flow<ShortenDetailUrlResponse>
 }

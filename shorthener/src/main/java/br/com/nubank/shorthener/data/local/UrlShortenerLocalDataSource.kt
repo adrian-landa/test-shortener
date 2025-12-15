@@ -12,23 +12,3 @@ interface UrlShortenerLocalDataSource {
     suspend fun deleteById(id: String)
 }
 
-class UrlShortenerLocalDataSourceImpl @Inject constructor(
-    private val dao: ShortenedUrlDao
-) : UrlShortenerLocalDataSource {
-
-    override fun findAll(): Flow<List<ShortenedUrlEntity>> {
-        return dao.findAll()
-    }
-
-    override fun findById(id: String): Flow<ShortenedUrlEntity?> {
-        return dao.findById(id)
-    }
-
-    override suspend fun save(entity: ShortenedUrlEntity) {
-        dao.upsert(entity)
-    }
-
-    override suspend fun deleteById(id: String) {
-        dao.deleteById(id)
-    }
-}

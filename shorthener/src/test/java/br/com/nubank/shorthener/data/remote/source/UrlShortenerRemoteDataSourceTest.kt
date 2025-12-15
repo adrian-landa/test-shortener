@@ -30,66 +30,65 @@ class UrlShortenerRemoteDataSourceTest {
         subject = UrlShortenerRemoteDataSource(apiService)
     }
 
-    // region createAlias
 
     @Test
-    fun `createAlias should emit response when api returns success`() = runTest {
+    fun `createShortLink should emit response when api returns success`() = runTest {
         // Arrange
         val originalUrl = "https://example.com"
         val expectedRequest = ShortenUrlRequest(url = originalUrl)
         val expectedResponse: ShortenUrlResponse = mockk()
 
-        coEvery { apiService.createAlias(expectedRequest) } returns expectedResponse
+        coEvery { apiService.createShortLink(expectedRequest) } returns expectedResponse
 
         // Act
-        val result = subject.createAlias(originalUrl).first()
+        val result = subject.createShortLink(originalUrl).first()
 
         // Assert
         assertEquals(expectedResponse, result)
 
-        coVerify(exactly = 1) { apiService.createAlias(expectedRequest) }
+        coVerify(exactly = 1) { apiService.createShortLink(expectedRequest) }
         confirmVerified(apiService)
     }
 
     @Test
-    fun `createAlias should throw when api throws HttpException`() = runTest {
+    fun `createShortLink should throw when api throws HttpException`() = runTest {
         // Arrange
         val originalUrl = "https://example.com"
         val expectedRequest = ShortenUrlRequest(url = originalUrl)
         val httpException = httpException(code = 400, message = "Bad Request")
 
-        coEvery { apiService.createAlias(expectedRequest) } throws httpException
+        coEvery { apiService.createShortLink(expectedRequest) } throws httpException
 
         // Act & Assert
         try {
-            subject.createAlias(originalUrl).first()
+            subject.createShortLink(originalUrl).first()
             fail("Expected HttpException to be thrown")
         } catch (e: HttpException) {
             assertEquals(httpException, e)
         }
 
-        coVerify(exactly = 1) { apiService.createAlias(expectedRequest) }
+        coVerify(exactly = 1) { apiService.createShortLink(expectedRequest) }
         confirmVerified(apiService)
     }
 
     @Test
-    fun `createAlias should throw when api throws IOException`() = runTest {
+    fun `createShortLink should throw when api throws IOException`() = runTest {
         // Arrange
         val originalUrl = "https://example.com"
         val expectedRequest = ShortenUrlRequest(url = originalUrl)
         val ioException = IOException("No internet")
 
-        coEvery { apiService.createAlias(expectedRequest) } throws ioException
+        coEvery { apiService.createShortLink(expectedRequest) } throws ioException
 
         // Act & Assert
         try {
-            subject.createAlias(originalUrl).first()
+            subject.createShortLink(originalUrl).first()
             fail("Expected IOException to be thrown")
         } catch (e: IOException) {
             assertEquals(ioException, e)
         }
 
-        coVerify(exactly = 1) { apiService.createAlias(expectedRequest) }
+        coVerify(exactly = 1) { apiService.createShortLink(expectedRequest) }
         confirmVerified(apiService)
     }
 
@@ -103,7 +102,7 @@ class UrlShortenerRemoteDataSourceTest {
         val aliasId = "abc123"
         val expectedResponse: ShortenDetailUrlResponse = mockk()
 
-        coEvery { apiService.readAlias(aliasId) } returns expectedResponse
+        coEvery { apiService.getShortLinkDetails(aliasId) } returns expectedResponse
 
         // Act
         val result = subject.getShortLinkDetails(aliasId).first()
@@ -111,7 +110,7 @@ class UrlShortenerRemoteDataSourceTest {
         // Assert
         assertEquals(expectedResponse, result)
 
-        coVerify(exactly = 1) { apiService.readAlias(aliasId) }
+        coVerify(exactly = 1) { apiService.getShortLinkDetails(aliasId) }
         confirmVerified(apiService)
     }
 
@@ -121,7 +120,7 @@ class UrlShortenerRemoteDataSourceTest {
         val aliasId = "abc123"
         val httpException = httpException(code = 404, message = "Not Found")
 
-        coEvery { apiService.readAlias(aliasId) } throws httpException
+        coEvery { apiService.getShortLinkDetails(aliasId) } throws httpException
 
         // Act & Assert
         try {
@@ -131,7 +130,7 @@ class UrlShortenerRemoteDataSourceTest {
             assertEquals(httpException, e)
         }
 
-        coVerify(exactly = 1) { apiService.readAlias(aliasId) }
+        coVerify(exactly = 1) { apiService.getShortLinkDetails(aliasId) }
         confirmVerified(apiService)
     }
 
@@ -141,7 +140,7 @@ class UrlShortenerRemoteDataSourceTest {
         val aliasId = "abc123"
         val ioException = IOException("Timeout")
 
-        coEvery { apiService.readAlias(aliasId) } throws ioException
+        coEvery { apiService.getShortLinkDetails(aliasId) } throws ioException
 
         // Act & Assert
         try {
@@ -151,7 +150,7 @@ class UrlShortenerRemoteDataSourceTest {
             assertEquals(ioException, e)
         }
 
-        coVerify(exactly = 1) { apiService.readAlias(aliasId) }
+        coVerify(exactly = 1) { apiService.getShortLinkDetails(aliasId) }
         confirmVerified(apiService)
     }
 

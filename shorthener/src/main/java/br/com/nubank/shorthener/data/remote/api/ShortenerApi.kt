@@ -20,7 +20,7 @@ interface ShortenerApi {
      * @return A Response wrapping ShortenUrlResponse (expected HTTP 201).
      */
     @POST("/api/alias")
-    suspend fun createAlias(@Body request: ShortenUrlRequest): ShortenUrlResponse
+    suspend fun createShortLink(@Body request: ShortenUrlRequest): ShortenUrlResponse
 
 
     /**
@@ -30,5 +30,5 @@ interface ShortenerApi {
      * @return A Response wrapping ReadUrlResponse (expected HTTP 200 or 404).
      */
     @GET("/api/alias/{id}")
-    suspend fun readAlias(@Path("id") id: String): ShortenDetailUrlResponse
+    suspend fun getShortLinkDetails(@Path("id") id: String): ShortenDetailUrlResponse
 }

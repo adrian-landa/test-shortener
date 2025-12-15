@@ -1,5 +1,7 @@
 package br.com.nubank.shorthener.domain
 
+import br.com.nubank.common.extensions.toSimpleDate
+
 /**
  * Represents a single entry in the shortened-links history.
  *
@@ -18,7 +20,8 @@ data class LinkHistoryData(
     val creationTimestamp: Long
 ) {
     val formattedDate: String
-        get() {
-            return creationTimestamp.toString()
-        }
+        get() = creationTimestamp.toSimpleDate()
+
+    val displayShortUrl: String
+        get() = "alias/$id"
 }

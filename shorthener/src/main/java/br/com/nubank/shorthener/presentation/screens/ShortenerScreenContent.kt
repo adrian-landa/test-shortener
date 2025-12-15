@@ -22,8 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import br.com.nubank.shorthener.presentation.ShortenerTestTags
 import br.com.nubank.designsystem.components.DsTextField
 import br.com.nubank.designsystem.theme.Dimensions
 import br.com.nubank.shorthener.R
@@ -47,7 +49,7 @@ fun ShortenerScreenContent(
         HistoryList(
             attributes = attributes,
             onAction = onAction,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).padding(Dimensions.SpacingMedium),
         )
     }
 }
@@ -71,16 +73,21 @@ private fun LinkInputRow(
             placeholder = stringResource(R.string.shortener_screen_text_field_place_holder),
             label = stringResource(R.string.shortener_screen_text_field_label),
             error = attributes.validationError,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+                .weight(1f)
+                .testTag(ShortenerTestTags.URL_INPUT)
         )
 
         Spacer(Modifier.width(Dimensions.SpacingSmall))
         FloatingActionButton(
-            onClick = { if (isButtonEnabled) onAction(ShortenerScreenActions.OnShortenLinkClick) }
+            onClick = { if (isButtonEnabled) onAction(ShortenerScreenActions.OnShortenLinkClick) },
+            modifier = Modifier.testTag(ShortenerTestTags.SUBMIT_BUTTON)
         ) {
             if (attributes.isSubmitting) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(Dimensions.IconSizeMedium),
+                    modifier = Modifier
+                        .size(Dimensions.IconSizeMedium)
+                        .testTag(ShortenerTestTags.SUBMIT_BUTTON_LOADING),
                     strokeWidth = Dimensions.StrokeWidthSmall
                 )
             } else {
@@ -101,25 +108,33 @@ private fun HistoryList(
 ) {
     when {
         attributes.isHistoryLoading -> {
-            LazyColumn(modifier = modifier) {
-                items(SKELETONS) {
+            LazyColumn(
+                modifier = modifier.testTag(ShortenerTestTags.HISTORY_SKELETON_LIST)
+            ) {
+                items(SKELETONS) { index ->
                     LinkHistoryCard(
                         data = null,
                         isLoading = true,
+                        modifier = Modifier.testTag(ShortenerTestTags.historySkeleton(index))
                     )
                 }
             }
         }
         attributes.historyList.isEmpty() -> {
-            EmptyHistoryState(modifier = modifier)
+            EmptyHistoryState(
+                modifier = modifier.testTag(ShortenerTestTags.EMPTY_STATE)
+            )
         }
         else -> {
-            LazyColumn(modifier = modifier) {
+            LazyColumn(
+                modifier = modifier.testTag(ShortenerTestTags.HISTORY_LIST)
+            ) {
                 items(attributes.historyList, key = { it.id }) { link ->
                     LinkHistoryCard(
                         data = link,
                         isLoading = false,
-                        onClick = { onAction(ShortenerScreenActions.OnItemClick(link.id)) }
+                        onClick = { onAction(ShortenerScreenActions.OnItemClick(link.id)) },
+                        modifier = Modifier.testTag(ShortenerTestTags.historyItem(link.id))
                     )
                 }
             }
@@ -139,14 +154,16 @@ private fun EmptyHistoryState(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.shortener_empty_history_title),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(ShortenerTestTags.EMPTY_STATE_TITLE)
         )
         Spacer(modifier = Modifier.height(Dimensions.SpacingSmall))
         Text(
             text = stringResource(R.string.shortener_empty_history_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag(ShortenerTestTags.EMPTY_STATE_SUBTITLE)
         )
     }
 }

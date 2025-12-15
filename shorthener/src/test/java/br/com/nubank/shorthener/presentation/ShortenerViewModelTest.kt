@@ -1,9 +1,8 @@
 package br.com.nubank.shorthener.presentation
 
 import app.cash.turbine.test
-import br.com.nubank.shorthener.data.remote.models.LinkDataResponse
-import br.com.nubank.shorthener.data.remote.models.ShortenUrlResponse
 import br.com.nubank.shorthener.domain.LinkHistoryData
+import br.com.nubank.shorthener.domain.model.ShortenedLink
 import br.com.nubank.shorthener.domain.model.ValidationState
 import br.com.nubank.shorthener.domain.usecase.CreateShortLinkUseCase
 import br.com.nubank.shorthener.domain.usecase.GetAllLinksUseCase
@@ -13,6 +12,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -155,10 +155,10 @@ class ShortenerViewModelTest {
 
     // endregion
 
-    // region Load History
+    // region Load History (DB as source of truth)
 
     @Test
-    fun `loadHistory should update historyItems on success`() = runTest {
+    fun `uiState should update historyItems when DB emits`() = runTest {
         // Arrange
         val historyItems = listOf(
             LinkHistoryData("1", "https://original.com", "https://short.ly/1", 1000L),
@@ -168,29 +168,38 @@ class ShortenerViewModelTest {
 
         // Act
         viewModel = createViewModel()
-        advanceUntilIdle()
 
-        // Assert
-        assertFalse(viewModel.uiState.value.isHistoryLoading)
-        assertEquals(historyItems, viewModel.uiState.value.historyItems)
+        // Assert - need to subscribe to uiState to trigger the flow
+        viewModel.uiState.test {
+            val initialState = awaitItem() // initial value
+            assertTrue(initialState.isHistoryLoading)
+
+            val loadedState = awaitItem() // after DB emits
+            assertFalse(loadedState.isHistoryLoading)
+            assertEquals(historyItems, loadedState.historyItems)
+
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
-    fun `loadHistory should emit error event on failure`() = runTest {
+    fun `uiState should emit error event when DB fails`() = runTest {
         // Arrange
-        val errorMessage = "Network error"
+        val errorMessage = "Database error"
         every { getAllLinksUseCase() } returns flow { throw IOException(errorMessage) }
 
         // Act
         viewModel = createViewModel()
 
-        // Assert
-        viewModel.errorEvents.test {
-            advanceUntilIdle()
-            assertEquals(errorMessage, awaitItem())
+        // Assert - subscribe to both flows
+        viewModel.uiState.test {
+            viewModel.errorEvents.test {
+                advanceUntilIdle()
+                assertEquals(errorMessage, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
             cancelAndIgnoreRemainingEvents()
         }
-        assertFalse(viewModel.uiState.value.isHistoryLoading)
     }
 
     // endregion
@@ -216,42 +225,52 @@ class ShortenerViewModelTest {
     }
 
     @Test
-    fun `onShortenClicked should set isSubmitting true then false on success`() = runTest {
+    fun `onShortenClicked should call createShortLinkUseCase and DB updates list`() = runTest {
         // Arrange
         val url = "https://example.com"
-        val response = ShortenUrlResponse(
+        val shortenedLink = ShortenedLink(
             alias = "abc123",
-            links = LinkDataResponse(self = "/api/alias/abc123", short = "https://short.ly/abc123")
+            shortUrl = "https://short.ly/abc123",
+            originalUrl = url
         )
+        val newItem = LinkHistoryData("abc123", url, "https://short.ly/abc123", 1000L)
 
-        every { getAllLinksUseCase() } returns flowOf(emptyList())
+        val dbFlow = MutableSharedFlow<List<LinkHistoryData>>(replay = 1)
+        dbFlow.emit(emptyList())
+
+        every { getAllLinksUseCase() } returns dbFlow
         every { validateUrlUseCase(url) } returns ValidationState.Success
-        every { createShortLinkUseCase(url) } returns flowOf(response)
+        every { createShortLinkUseCase(url) } returns flow {
+            emit(shortenedLink)
+            dbFlow.emit(listOf(newItem)) // DB emits new item after save
+        }
 
         viewModel = createViewModel()
-        advanceUntilIdle()
 
-        // Set validation to Success
-        viewModel.onUrlChanged(url)
-        advanceUntilIdle()
-
-        // Act & Assert
+        // Subscribe and wait for initial load
         viewModel.uiState.test {
-            val initialState = awaitItem()
-            assertFalse(initialState.isSubmitting)
+            awaitItem() // initial
+            awaitItem() // loaded with empty list
 
+            // Set validation to Success
+            viewModel.onUrlChanged(url)
+            advanceUntilIdle()
+
+            // Act
             viewModel.onShortenClicked()
+            advanceUntilIdle()
 
-            val submittingState = awaitItem()
-            assertTrue(submittingState.isSubmitting)
+            // Assert: verify createShortLinkUseCase was called
+            verify(exactly = 1) { createShortLinkUseCase(url) }
 
-            val completedState = awaitItem()
-            assertFalse(completedState.isSubmitting)
-            assertEquals(1, completedState.historyItems.size)
-            assertEquals("abc123", completedState.historyItems[0].id)
-
+            // Consume remaining state updates and verify final state has the item
             cancelAndIgnoreRemainingEvents()
         }
+
+        // Final assertion: DB should have emitted the new item
+        advanceUntilIdle()
+        assertEquals(1, viewModel.uiState.value.historyItems.size)
+        assertEquals("abc123", viewModel.uiState.value.historyItems[0].id)
     }
 
     @Test

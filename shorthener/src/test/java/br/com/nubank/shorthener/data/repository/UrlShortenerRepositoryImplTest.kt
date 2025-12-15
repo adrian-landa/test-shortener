@@ -35,9 +35,9 @@ class UrlShortenerRepositoryImplTest {
     }
 
     @Test
-    fun `createShortUrl should emit response from dataSource`() = runTest {
+    fun `createShortUrl should emit domain model mapped from response`() = runTest {
         val originalUrl = "https://example.com"
-        val expectedResponse = ShortenUrlResponse(
+        val response = ShortenUrlResponse(
             alias = "abc123",
             links = LinkDataResponse(
                 self = "/api/alias/abc123",
@@ -45,12 +45,14 @@ class UrlShortenerRepositoryImplTest {
             )
         )
 
-        every { remoteDataSource.createAlias(originalUrl) } returns flowOf(expectedResponse)
+        every { remoteDataSource.createShortLink(originalUrl) } returns flowOf(response)
 
         val result = repository.createShortUrl(originalUrl).first()
 
-        assertEquals(expectedResponse, result)
-        verify(exactly = 1) { remoteDataSource.createAlias(originalUrl) }
+        assertEquals("abc123", result.alias)
+        assertEquals("https://short.url/abc123", result.shortUrl)
+        assertEquals(originalUrl, result.originalUrl)
+        verify(exactly = 1) { remoteDataSource.createShortLink(originalUrl) }
     }
 
     @Test
@@ -63,7 +65,7 @@ class UrlShortenerRepositoryImplTest {
                 short = "https://short.url/abc123"
             )
         )
-        every { remoteDataSource.createAlias(originalUrl) } returns flowOf(response)
+        every { remoteDataSource.createShortLink(originalUrl) } returns flowOf(response)
 
         val entitySlot = slot<ShortenedUrlEntity>()
         coEvery { localDataSource.save(capture(entitySlot)) } returns Unit
@@ -82,15 +84,15 @@ class UrlShortenerRepositoryImplTest {
     }
 
     @Test
-    fun `getShortLinkDetails should emit response from dataSource`() = runTest {
+    fun `getShortLinkDetails should emit domain model mapped from response`() = runTest {
         val aliasId = "abc123"
-        val expectedResponse = ShortenDetailUrlResponse(url = "https://example.com")
+        val response = ShortenDetailUrlResponse(url = "https://example.com")
 
-        every { remoteDataSource.getShortLinkDetails(aliasId) } returns flowOf(expectedResponse)
+        every { remoteDataSource.getShortLinkDetails(aliasId) } returns flowOf(response)
 
         val result = repository.getShortLinkDetails(aliasId).first()
 
-        assertEquals(expectedResponse, result)
+        assertEquals("https://example.com", result.originalUrl)
         verify(exactly = 1) { remoteDataSource.getShortLinkDetails(aliasId) }
     }
 
