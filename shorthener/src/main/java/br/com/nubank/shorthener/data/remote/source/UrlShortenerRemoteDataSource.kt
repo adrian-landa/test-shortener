@@ -5,29 +5,20 @@ import br.com.nubank.shorthener.data.remote.models.ShortenDetailUrlResponse
 import br.com.nubank.shorthener.data.remote.models.ShortenUrlRequest
 import br.com.nubank.shorthener.data.remote.models.ShortenUrlResponse
 import br.com.nubank.shorthener.data.source.UrlShortenerDataSource
-import retrofit2.HttpException
-import java.io.IOException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import javax.inject.Inject
 
-class UrlShortenerRemoteDataSource(private val apiService: ShortenerApi) : UrlShortenerDataSource {
+class UrlShortenerRemoteDataSource @Inject constructor(
+    private val api: ShortenerApi
+) : UrlShortenerDataSource {
 
-    override suspend fun createAlias(originalUrl: String): Result<ShortenUrlResponse> {
+    override fun createAlias(originalUrl: String): Flow<ShortenUrlResponse> = flow {
         val request = ShortenUrlRequest(url = originalUrl)
-        return safeApiCall { apiService.createAlias(request) }
+        emit(api.createAlias(request))
     }
 
-    override suspend fun getShortLinkDetails(aliasId: String): Result<ShortenDetailUrlResponse> {
-        return safeApiCall { apiService.readAlias(aliasId) }
-    }
-
-    private suspend fun <T> safeApiCall(call: suspend () -> T): Result<T> {
-        return try {
-            Result.success(call())
-        } catch (e: HttpException) {
-            Result.failure(e)
-        } catch (e: IOException) {
-            Result.failure(e)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    override fun getShortLinkDetails(aliasId: String): Flow<ShortenDetailUrlResponse> = flow {
+        emit(api.readAlias(aliasId))
     }
 }

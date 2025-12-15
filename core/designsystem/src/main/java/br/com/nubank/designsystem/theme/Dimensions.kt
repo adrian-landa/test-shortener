@@ -21,4 +21,7 @@ object Dimensions {
     val ButtonPaddingHorizontal = 24.dp
 
     val ButtonIconSpacing = 8.dp
+
+    val IconSizeMedium = 24.dp
+    val StrokeWidthSmall = 2.dp
 }

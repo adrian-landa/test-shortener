@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -60,6 +62,8 @@ private fun LinkInputRow(
     attributes: ShortenerScreenAttributes,
     onAction: (ShortenerScreenActions) -> Unit
 ) {
+    val isButtonEnabled = attributes.isFormValid && !attributes.isLoading
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -75,11 +79,20 @@ private fun LinkInputRow(
         )
 
         Spacer(Modifier.width(Dimensions.SpacingSmall))
-        FloatingActionButton(onClick = {}) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.Send,
-                contentDescription = stringResource(R.string.content_description_button_send),
-            )
+        FloatingActionButton(
+            onClick = { if (isButtonEnabled) onAction(ShortenerScreenActions.OnShortenLinkClick) }
+        ) {
+            if (attributes.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(Dimensions.IconSizeMedium),
+                    strokeWidth = Dimensions.StrokeWidthSmall
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Send,
+                    contentDescription = stringResource(R.string.content_description_button_send),
+                )
+            }
         }
     }
 }
@@ -105,6 +118,7 @@ private fun HistoryList(
                 LinkHistoryCard(
                     data = link,
                     isLoading = false,
+                    onClick = { onAction(ShortenerScreenActions.OnItemClick(link.id)) }
                 )
             }
         }

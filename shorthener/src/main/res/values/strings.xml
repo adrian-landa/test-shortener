@@ -5,4 +5,7 @@
     <string name="content_description_icon_delete_link">Delete link</string>
     <string name="content_description_icon_copy_link">Copy Link</string>
     <string name="content_description_button_send">Short Link</string>
+    <string name="content_description_back">Back</string>
+    <string name="shortener_detail_title">Link Details</string>
+    <string name="shortener_detail_placeholder_title">Detail for alias:</string>
 </resources>
