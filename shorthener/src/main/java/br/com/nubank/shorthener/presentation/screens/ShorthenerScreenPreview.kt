@@ -15,7 +15,7 @@ private fun createMockHistory(count: Int): List<LinkHistoryData> {
     return (1..count).map { index ->
         LinkHistoryData(
             id = "link-$index",
-            originalUrl = "https://muy-larga-url-de-ejemplo-para-nubank-clone.com/$index/ejemplo-del-historial",
+            originalUrl = "https://very-long-example-url-for-shortener-app.com/$index/sample-history",
             shortUrl = "nu.link/abcde$index",
             creationTimestamp = System.currentTimeMillis() - (index * MILLIS_PER_HOUR)
         )
@@ -63,7 +63,7 @@ fun ShortenerScreenDataValidPreview() {
     AppTheme {
         ShortenerScreenContent(
             attributes = ShortenerScreenAttributes(
-                linkInput = TextFieldValue("https://www.nubank.com.br/lanzamiento-nueva-funcionalidad"),
+                linkInput = TextFieldValue("https://www.example.com/new-feature-release"),
                 validationState = ValidationState.Success,
                 isSubmitting = false,
                 historyList = history,

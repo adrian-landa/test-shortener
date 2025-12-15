@@ -9,6 +9,7 @@
     <string name="content_description_back">Back</string>
     <string name="shortener_detail_title">Link Details</string>
     <string name="shortener_detail_placeholder_title">Detail for alias:</string>
+    <string name="shortener_section_recent_links">Recently shortened links</string>
     <string name="shortener_empty_history_title">No links yet</string>
     <string name="shortener_empty_history_subtitle">Paste a URL above and tap send to create your first short link</string>
 </resources>

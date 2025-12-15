@@ -16,12 +16,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -46,6 +48,12 @@ fun ShortenerScreenContent(
         )
 
         Spacer(Modifier.height(Dimensions.SpacingMedium))
+
+        SectionDivider(
+            text = stringResource(R.string.shortener_section_recent_links),
+            modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium)
+        )
+
         HistoryList(
             attributes = attributes,
             onAction = onAction,
@@ -60,6 +68,7 @@ private fun LinkInputRow(
     onAction: (ShortenerScreenActions) -> Unit
 ) {
     val isButtonEnabled = attributes.isFormValid && !attributes.isSubmitting
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     Row(
         modifier = Modifier
@@ -80,7 +89,10 @@ private fun LinkInputRow(
 
         Spacer(Modifier.width(Dimensions.SpacingSmall))
         FloatingActionButton(
-            onClick = { if (isButtonEnabled) onAction(ShortenerScreenActions.OnShortenLinkClick) },
+            onClick = {
+                keyboardController?.hide()
+                if (isButtonEnabled) onAction(ShortenerScreenActions.OnShortenLinkClick)
+            },
             modifier = Modifier.testTag(ShortenerTestTags.SUBMIT_BUTTON)
         ) {
             if (attributes.isSubmitting) {
@@ -164,6 +176,32 @@ private fun EmptyHistoryState(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag(ShortenerTestTags.EMPTY_STATE_SUBTITLE)
+        )
+    }
+}
+
+@Composable
+private fun SectionDivider(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        HorizontalDivider(
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium)
+        )
+        HorizontalDivider(
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.outlineVariant
         )
     }
 }

@@ -92,10 +92,6 @@ class UrlShortenerRemoteDataSourceTest {
         confirmVerified(apiService)
     }
 
-    // endregion
-
-    // region getShortLinkDetails
-
     @Test
     fun `getShortLinkDetails should emit response when api returns success`() = runTest {
         // Arrange
@@ -153,8 +149,6 @@ class UrlShortenerRemoteDataSourceTest {
         coVerify(exactly = 1) { apiService.getShortLinkDetails(aliasId) }
         confirmVerified(apiService)
     }
-
-    // endregion
 
     private fun httpException(code: Int, message: String): HttpException {
         val mediaType = "application/json".toMediaType()

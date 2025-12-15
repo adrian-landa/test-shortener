@@ -60,8 +60,6 @@ class ShortenerViewModelTest {
         )
     }
 
-    // region Initial State
-
     @Test
     fun `initial urlValidationState should be Idle`() = runTest {
         // Arrange
@@ -86,10 +84,6 @@ class ShortenerViewModelTest {
         // Assert (before collection completes)
         assertTrue(viewModel.uiState.value.isHistoryLoading)
     }
-
-    // endregion
-
-    // region URL Validation
 
     @Test
     fun `onUrlChanged with valid URL should emit Success`() = runTest {
@@ -153,10 +147,6 @@ class ShortenerViewModelTest {
         assertTrue(viewModel.inputValidationState.value is ValidationState.Idle)
     }
 
-    // endregion
-
-    // region Load History (DB as source of truth)
-
     @Test
     fun `uiState should update historyItems when DB emits`() = runTest {
         // Arrange
@@ -201,10 +191,6 @@ class ShortenerViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
-
-    // endregion
-
-    // region Submit (Shorten)
 
     @Test
     fun `onShortenClicked should not call usecase when validation is not Success`() = runTest {
@@ -300,6 +286,4 @@ class ShortenerViewModelTest {
         }
         assertFalse(viewModel.uiState.value.isSubmitting)
     }
-
-    // endregion
 }

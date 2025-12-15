@@ -15,7 +15,7 @@
         android:name=".ShortenerApplication"
         android:theme="@style/Theme.Shortener">
         <activity
-            android:name=".MainActivity"
+            android:name="br.com.nubank.shorthener.ShortenerActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.Shortener">

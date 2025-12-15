@@ -41,14 +41,12 @@ class ShortenerViewModel @Inject constructor(
     private val getAllLinksUseCase: GetAllLinksUseCase
 ) : ViewModel() {
 
-    /** Current validation state for the URL input field. */
     private val _inputValidationState = MutableStateFlow<ValidationState>(ValidationState.Idle)
     val inputValidationState: StateFlow<ValidationState> = _inputValidationState.asStateFlow()
 
     private val _isSubmitting = MutableStateFlow(false)
     private val _isHistoryLoading = MutableStateFlow(true)
 
-    /** One-time error events to show as snackbars or toasts. */
     private val _errorEvents = Channel<String>(Channel.BUFFERED)
     val errorEvents: Flow<String> = _errorEvents.receiveAsFlow()
 

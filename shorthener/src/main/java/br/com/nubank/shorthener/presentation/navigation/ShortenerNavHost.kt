@@ -22,17 +22,7 @@ fun ShortenerNavHost(
     ) {
         composable<ShortenerHomeRoute> {
             ShortenerScreen(
-                onNavigateToDetail = { aliasId ->
-                    navController.navigate(ShortenerDetailRoute(aliasId))
-                }
-            )
-        }
-
-        composable<ShortenerDetailRoute> { backStackEntry ->
-            val route: ShortenerDetailRoute = backStackEntry.toRoute()
-            ShortenerDetailScreen(
-                aliasId = route.aliasId,
-                onBack = { navController.popBackStack() }
+                onNavigateToDetail = {}
             )
         }
     }

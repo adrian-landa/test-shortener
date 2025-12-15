@@ -18,15 +18,6 @@ import br.com.nubank.designsystem.theme.Dimensions
 import br.com.nubank.shorthener.R
 import br.com.nubank.shorthener.domain.LinkHistoryData
 
-/**
- * Displays a single item of the URL shortening history as a card row.
- *
- * This composable supports two rendering modes:
- * 1) Content mode: when [isLoading] is false, it renders the history entry details from [data].
- * 2) Skeleton mode: when [isLoading] is true, it renders loading placeholders (skeletons)
- *    through [DsCardItem], [HistoryCardHeader], and [HistoryCardBody].
- *
- * */
 @Composable
 fun LinkHistoryCard(
     data: LinkHistoryData?,

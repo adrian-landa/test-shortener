@@ -25,39 +25,23 @@ class UrlShortenerRepositoryImpl @Inject constructor(
     private val localDataSource: UrlShortenerLocalDataSource
 ) : UrlShortenerRepository {
 
-    /**
-     * Creates a short URL via the remote API and saves it locally.
-     *
-     * The link is persisted right after the API responds, so it shows up
-     * in the history immediately.
-     */
+
     override fun createShortUrl(originalUrl: String): Flow<ShortenedLink> {
         return remoteDataSource.createShortLink(originalUrl)
             .onEach { response ->
-                val entity = response.toEntity(originalUrl)
-                localDataSource.save(entity)
+                localDataSource.save(response.toEntity(originalUrl))
             }
             .map { response ->
                 response.toDomain(originalUrl)
             }
     }
 
-    /**
-     * Fetches link details from the remote API.
-     */
     override fun getShortLinkDetails(aliasId: String): Flow<ShortenedLinkDetail> {
         return remoteDataSource.getShortLinkDetails(aliasId)
-            .map { response ->
-                response.toDomain()
-            }
+            .map { it.toDomain() }
     }
 
-    /**
-     * Returns all links from local storage, mapped to domain models.
-     */
     override fun getAllShortedLinks(): Flow<List<LinkHistoryData>> {
-        return localDataSource.findAll().map { entities ->
-            entities.toDomainList()
-        }
+        return localDataSource.findAll().map { it.toDomainList() }
     }
 }
