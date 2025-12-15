@@ -25,6 +25,7 @@ import br.com.nubank.designsystem.theme.Shapes
  * @param visualTransformation Visual transformation applied to the text (e.g., password dots).
  * @param singleLine Whether the text field is a single line or can have multiple lines.
  */
+@Suppress("LongParameterList")
 @Composable
 fun DsTextField(
     value: TextFieldValue,

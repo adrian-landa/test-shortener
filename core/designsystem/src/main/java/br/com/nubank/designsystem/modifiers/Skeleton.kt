@@ -12,7 +12,9 @@ import com.valentinilk.shimmer.shimmer
 
 /**
  * A simple modifier extension to show a skeleton effect when content is loading.
- * If `isLoading` is true, it applies a shimmer and a background color to mimic a loading placeholder. The shape and base color can be customized.
+ *
+ * If `isLoading` is true, it applies a shimmer and a background color to mimic
+ * a loading placeholder. The shape and base color can be customized.
  */
 @Composable
 fun Modifier.skeleton(

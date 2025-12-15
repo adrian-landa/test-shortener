@@ -19,14 +19,18 @@ import br.com.nubank.designsystem.modifiers.skeleton
 import br.com.nubank.designsystem.theme.Dimensions
 import br.com.nubank.designsystem.theme.Shapes
 
+private const val SKELETON_TITLE_WIDTH_FRACTION = 0.8f
+private const val SKELETON_SUBTITLE_WIDTH_FRACTION = 0.9f
+
 /**
- * A header row for a history card that displays a title, subtitle, and optional icons. Shows a loading skeleton if `isLoading` is true.
+ * A header row for a history card that displays a title, subtitle, and optional icons.
+ * Shows a loading skeleton if `isLoading` is true.
  *
  * @param isLoading If true, the header shows a loading skeleton effect.
  * @param title The main title text.
  * @param subtitle The subtitle text.
  * @param leadingIcon Composable lambda for the icon at the start of the header.
- * @param trailingButtons Composable lambda for any buttons or actions at the end of the header.
+ * @param trailingButtons Composable lambda for buttons or actions at the end of the header.
  */
 @Composable
 fun HistoryCardHeader(
@@ -56,7 +60,7 @@ fun HistoryCardHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .fillMaxWidth(if (isLoading) 0.8f else 1f)
+                    .fillMaxWidth(if (isLoading) SKELETON_TITLE_WIDTH_FRACTION else 1f)
             )
             Spacer(modifier = Modifier.height(Dimensions.SpacingExtraSmall))
 
@@ -66,7 +70,7 @@ fun HistoryCardHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .fillMaxWidth(if (isLoading) 0.9f else 1f)
+                    .fillMaxWidth(if (isLoading) SKELETON_SUBTITLE_WIDTH_FRACTION else 1f)
             )
         }
         if (!isLoading) {

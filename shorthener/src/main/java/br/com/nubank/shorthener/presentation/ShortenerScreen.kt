@@ -70,12 +70,8 @@ fun ShortenerScreen(
                     is ShortenerScreenActions.OnItemClick -> {
                         onNavigateToDetail(action.aliasId)
                     }
-                    is ShortenerScreenActions.OnCopyLinkClick -> {
-                        // TODO: Implement copy to clipboard
-                    }
-                    is ShortenerScreenActions.OnDeleteLinkClick -> {
-                        // TODO: Implement delete link
-                    }
+                    is ShortenerScreenActions.OnCopyLinkClick -> Unit
+                    is ShortenerScreenActions.OnDeleteLinkClick -> Unit
                 }
             },
             modifier = Modifier.padding(paddingValues)

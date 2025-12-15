@@ -7,7 +7,9 @@ import br.com.nubank.designsystem.theme.AppTheme
 import br.com.nubank.shorthener.domain.LinkHistoryData
 import br.com.nubank.shorthener.domain.model.ValidationState
 import br.com.nubank.shorthener.presentation.ShortenerScreenAttributes
-import java.time.Instant
+
+private const val MILLIS_PER_HOUR = 3600000L
+private const val DEFAULT_HISTORY_COUNT = 4
 
 private fun createMockHistory(count: Int): List<LinkHistoryData> {
     return (1..count).map { index ->
@@ -15,7 +17,7 @@ private fun createMockHistory(count: Int): List<LinkHistoryData> {
             id = "link-$index",
             originalUrl = "https://muy-larga-url-de-ejemplo-para-nubank-clone.com/$index/ejemplo-del-historial",
             shortUrl = "nu.link/abcde$index",
-            creationTimestamp = Instant.now().minusSeconds((index * 3600L)).toEpochMilli()
+            creationTimestamp = System.currentTimeMillis() - (index * MILLIS_PER_HOUR)
         )
     }
 }
@@ -57,7 +59,7 @@ fun ShortenerScreenHistoryLoadingPreview() {
 @Preview(showBackground = true, name = "3. Display Content")
 @Composable
 fun ShortenerScreenDataValidPreview() {
-    val history = createMockHistory(4)
+    val history = createMockHistory(DEFAULT_HISTORY_COUNT)
     AppTheme {
         ShortenerScreenContent(
             attributes = ShortenerScreenAttributes(

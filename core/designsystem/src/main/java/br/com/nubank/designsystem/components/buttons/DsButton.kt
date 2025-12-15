@@ -1,8 +1,18 @@
 package br.com.nubank.designsystem.components.buttons
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonElevation
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +32,7 @@ import br.com.nubank.designsystem.theme.Shapes
  * @param isEnabled Whether the button is enabled and can be clicked.
  * @param isLoading If true, the button shows a loading indicator instead of its content.
  */
+@Suppress("LongParameterList")
 @Composable
 fun DsButton(
     onClick: () -> Unit,
